@@ -110,6 +110,18 @@ class TestLogger:
         Logger.cleanup()
         assert not os.path.isfile(Logger._DEBUG_LOGGER_FILE.name)
 
+    def test_logger_debug_file_escapes_lone_surrogates(self):
+        Logger._LOGGER_LEVEL = LoggerLevels.QUIET
+        logger = Logger.get(name="name_test")
+
+        # A lone surrogate (e.g. from an invalid file name or JSON escape) can't be encoded in UTF-8
+        logger.debug("debug \ud800 test")
+
+        with open(Logger._DEBUG_LOGGER_FILE.name, "r", encoding="utf-8") as log_file:
+            lines = log_file.readlines()
+
+        assert lines == ["[ytdl-sub:name_test] debug \\ud800 test\n"]
+
     @pytest.mark.parametrize("has_error", [True, False])
     def test_logger_can_be_cleaned_during_execution(self, has_error: bool):
         Logger._LOGGER_LEVEL = LoggerLevels.INFO
