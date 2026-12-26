@@ -1,4 +1,5 @@
 import contextlib
+import io
 import logging
 import os.path
 import sys
@@ -100,6 +101,30 @@ def test_main_permission_error(capsys, mock_sys_exit, expected_uncaught_error_me
         "The user running ytdl-sub must have permission to this file/directory."
     )
     assert mock_error.call_args.args[1] == "test"
+
+
+def test_main_outputs_non_latin_characters(mock_sys_exit):
+    # Windows stdout and stderr when not a console, with a Western European ANSI code page
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    stderr = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", errors="backslashreplace")
+
+    def _output_title():
+        Logger.get().info("日本")
+        print("日本", file=sys.stderr)
+        return 0
+
+    with (
+        mock_sys_exit(expected_exit_code=0),
+        patch.object(sys, "stdout", stdout),
+        patch.object(sys, "stderr", stderr),
+        patch("src.ytdl_sub.main._main", side_effect=_output_title),
+    ):
+        main()
+        stdout.flush()
+        stderr.flush()
+
+    assert stdout.buffer.getvalue().decode("utf-8").splitlines() == ["[ytdl-sub] 日本"]
+    assert stderr.buffer.getvalue().decode("utf-8").splitlines() == ["日本"]
 
 
 def test_args_after_sub_work(mock_sys_exit, tv_show_config_path):

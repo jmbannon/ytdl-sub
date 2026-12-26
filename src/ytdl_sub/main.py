@@ -31,6 +31,12 @@ def main():
     Entrypoint for ytdl-sub
     """
     try:
+        # Output UTF-8 like the default in Python 3.15. Some platform default encodings can't
+        # represent all characters, for example, the ANSI code page on Windows when output goes
+        # to a file or a pipe
+        sys.stdout.reconfigure(encoding="utf-8", errors="surrogateescape")
+        sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
+
         return_code = _main()
         Logger.cleanup(has_error=return_code != 0)
         sys.exit(return_code)

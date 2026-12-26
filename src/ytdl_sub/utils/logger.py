@@ -146,7 +146,10 @@ class Logger:
 
     @classmethod
     def _get_debug_file_handler(cls) -> logging.FileHandler:
-        handler = logging.FileHandler(filename=cls.debug_log_filename(), encoding="utf-8")
+        # Escape what UTF-8 can't encode instead of failing to log
+        handler = logging.FileHandler(
+            filename=cls.debug_log_filename(), encoding="utf-8", errors="backslashreplace"
+        )
         handler.setLevel(logging.DEBUG)
         handler.setFormatter(cls._get_formatter())
         return handler
