@@ -269,7 +269,9 @@ class OutputOptions(OptionsDictValidator):
         :expected type: Optional[OverridesFormatter]
         :description:
           The file name to store a subscriptions download archive placed relative to
-          the output directory. Defaults to ``.ytdl-sub-{subscription_name}-download-archive.json``
+          the output directory. Defaults to ``.ytdl-sub-{subscription_name}-download-archive.json``,
+          or ``.ytdl-sub-{subscription_name_sanitized}-download-archive.json`` if the subscription
+          name contains a ``/``.
         """
         return self._download_archive_name
 

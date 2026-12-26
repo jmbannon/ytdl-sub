@@ -35,5 +35,10 @@ else:
     MAX_FILE_NAME_BYTES = os.pathconf("/", "PC_NAME_MAX")
 
 # Historically was hardcoded to this value. Use this as the default
-# if download_archive_path is not specified
-DEFAULT_DOWNLOAD_ARCHIVE_NAME = ".ytdl-sub-{subscription_name}-download-archive.json"
+# if download_archive_path is not specified. Names with a '/' are sanitized since they would
+# resolve to a subdirectory. Others are left as-is so their existing archives are still found
+DEFAULT_DOWNLOAD_ARCHIVE_NAME = (
+    ".ytdl-sub-"
+    "{%if(%contains(subscription_name, '/'), subscription_name_sanitized, subscription_name)}"
+    "-download-archive.json"
+)
