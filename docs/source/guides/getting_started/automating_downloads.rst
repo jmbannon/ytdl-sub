@@ -122,7 +122,7 @@ simplify things by :doc:`defining your own custom presets <./first_config>`.
 .. _`cron`:
    https://en.wikipedia.org/wiki/Cron
 .. _`a cron schedule`:
-   https://crontab.cronhub.io/
+   https://arabyhost.com/en/tools/cron-generator/
 
 .. _`the Task Scheduler`:
    https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page
