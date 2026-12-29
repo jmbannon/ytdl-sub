@@ -2,6 +2,8 @@ from abc import ABC
 from pathlib import Path
 from typing import Dict, Optional
 
+from yt_dlp.utils import sanitize_filename
+
 from ytdl_sub.config.config_validator import ConfigOptions
 from ytdl_sub.config.overrides import Overrides
 from ytdl_sub.config.plugin.preset_plugins import PresetPlugins
@@ -172,7 +174,7 @@ class BaseSubscription(ABC):
         -------
         The directory that the downloader saves files to
         """
-        return str(Path(self._config_options.working_directory) / Path(self.name))
+        return str(Path(self._config_options.working_directory) / sanitize_filename(self.name))
 
     @property
     def output_directory(self) -> str:

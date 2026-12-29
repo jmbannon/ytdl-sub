@@ -246,3 +246,60 @@ class TestOutputOptions:
                 preset_name=subscription_name,
                 preset_dict=output_options_subscription_dict,
             )
+
+
+class TestSubscriptionNameWithSlash:
+    @pytest.fixture
+    def subscription(
+        self, config: ConfigFile, output_options_subscription_dict: Dict
+    ) -> Subscription:
+        return Subscription.from_dict(
+            config=config,
+            preset_name="Talk Show w/ So in So",
+            preset_dict=output_options_subscription_dict,
+        )
+
+    @pytest.fixture
+    def mock_downloaded_file_path(self, subscription: Subscription):
+        return lambda file_name: Path(subscription.working_directory) / file_name
+
+    def test_working_directory_has_no_subdirectory(
+        self, subscription: Subscription, working_directory: str
+    ):
+        assert Path(subscription.working_directory).parent == Path(working_directory)
+
+    def test_download_archive_is_saved(
+        self,
+        config: ConfigFile,
+        subscription: Subscription,
+        output_options_subscription_dict: Dict,
+        output_directory: str,
+        mock_download_collection_entries,
+    ):
+        with mock_download_collection_entries(is_youtube_channel=False, num_urls=1):
+            subscription.download(dry_run=False)
+
+        assert subscription.exception is None
+        assert (
+            Path(output_directory) / ".ytdl-sub-Talk Show w⧸ So in So-download-archive.json"
+        ).is_file()
+
+        # Ensure the next run loads the same archive
+        next_subscription = Subscription.from_dict(
+            config=config,
+            preset_name=subscription.name,
+            preset_dict=output_options_subscription_dict,
+        )
+        assert next_subscription.num_entries == subscription.num_entries == 4
+
+
+@pytest.mark.parametrize("name", ["Who: Live?", "...And More", "Türkçe Şarkılar 🎵", "a\\b"])
+def test_download_archive_name_unchanged_without_slash(
+    config: ConfigFile, output_options_subscription_dict: Dict, name: str
+):
+    subscription = Subscription.from_dict(
+        config=config,
+        preset_name=name,
+        preset_dict=output_options_subscription_dict,
+    )
+    assert subscription.download_archive.file_name == f".ytdl-sub-{name}-download-archive.json"
