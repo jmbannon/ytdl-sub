@@ -169,3 +169,55 @@ class TestSubscriptionValidation:
                 ),
                 config=config_file,
             )
+
+class TestDuplicateSubscriptionNames:
+    def test_duplicate_name_across_presets_raises(self):
+        from ytdl_sub.config.config_file import ConfigFile
+        from ytdl_sub.subscriptions.subscription_validators import SubscriptionValidator
+
+        config = ConfigFile(
+            name="config",
+            value={
+                "configuration": {"working_directory": "."},
+                "presets": {"Preset A": {}, "Preset B": {}},
+            },
+        )
+        validator = SubscriptionValidator(
+            name="",
+            value={
+                "Preset A": {"Artist Name": "https://example.com/a"},
+                "Preset B": {"Artist Name": ["https://example.com/b"]},
+            },
+            config=config,
+            presets=[],
+            indent_overrides=[],
+        )
+        with pytest.raises(
+            ValidationException,
+            match="Subscription name 'Artist Name' is defined more than once",
+        ):
+            validator.subscription_dicts(global_presets_to_apply=[])
+
+    def test_distinct_names_across_presets_still_load(self):
+        from ytdl_sub.config.config_file import ConfigFile
+        from ytdl_sub.subscriptions.subscription_validators import SubscriptionValidator
+
+        config = ConfigFile(
+            name="config",
+            value={
+                "configuration": {"working_directory": "."},
+                "presets": {"Preset A": {}, "Preset B": {}},
+            },
+        )
+        validator = SubscriptionValidator(
+            name="",
+            value={
+                "Preset A": {"Artist A": "https://example.com/a"},
+                "Preset B": {"Artist B": ["https://example.com/b"]},
+            },
+            config=config,
+            presets=[],
+            indent_overrides=[],
+        )
+        result = validator.subscription_dicts(global_presets_to_apply=[])
+        assert set(result.keys()) == {"Artist A", "Artist B"}
