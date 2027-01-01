@@ -377,9 +377,16 @@ class SubscriptionValidator(SubscriptionOutput):
     def subscription_dicts(self, global_presets_to_apply: List[str]) -> Dict[str, Dict]:
         subscription_dicts: Dict[str, Dict] = {}
         for child in self._children:
-            subscription_dicts = dict(
-                subscription_dicts,
-                **child.subscription_dicts(global_presets_to_apply=global_presets_to_apply),
-            )
+            for subscription_name, subscription_dict in child.subscription_dicts(
+                global_presets_to_apply=global_presets_to_apply
+            ).items():
+                if subscription_name in subscription_dicts:
+                    raise self._validation_exception(
+                        f"Subscription name '{subscription_name}' is defined more than once. "
+                        "Subscription names must be unique, even across different presets, "
+                        "otherwise one of them would be silently dropped. Rename one of the "
+                        f"'{subscription_name}' subscriptions to make each name unique."
+                    )
+                subscription_dicts[subscription_name] = subscription_dict
 
         return subscription_dicts
